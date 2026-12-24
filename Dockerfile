@@ -17,8 +17,11 @@ WORKDIR /app
 
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev
+# The base image ships without compiled files, which makes every process start slowly.
+RUN python -m compileall -q /usr/local/lib/python3.12
 
 COPY backend/ ./
+RUN python -m compileall -q apps config
 COPY --from=frontend /frontend/dist ./frontend_dist
 # collectstatic only needs settings that load, not real credentials.
 RUN DJANGO_SECRET_KEY=build ALLOWED_HOSTS=localhost \

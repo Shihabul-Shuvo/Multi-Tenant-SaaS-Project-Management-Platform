@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -50,11 +51,21 @@ class Command(BaseCommand):
             action="store_true",
             help="Delete the demo users and every organization they created, then start over.",
         )
+        parser.add_argument(
+            "--migrate",
+            action="store_true",
+            help="Run migrations first, in the same process, to start faster on a slow host.",
+        )
+
+    def handle(self, *args, **options):
+        if options["migrate"]:
+            call_command("migrate", interactive=False)
+        self._seed(reset=options["reset"])
 
     @transaction.atomic
-    def handle(self, *args, **options):
+    def _seed(self, *, reset: bool):
         demo_users = User.objects.filter(email__in=[email for email, _, _ in PEOPLE.values()])
-        if options["reset"]:
+        if reset:
             Organization.objects.filter(created_by__in=demo_users).delete()
             demo_users.delete()
         elif demo_users.exists():

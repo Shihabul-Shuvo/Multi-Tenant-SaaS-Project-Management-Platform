@@ -32,7 +32,7 @@ def test_reset_restores_the_demo_and_leaves_other_data_alone(world):
     admin.save()
     Organization.objects.get(slug="northwind-studio").delete()
 
-    call_command("seed_demo", "--reset")
+    call_command("seed_demo", "--migrate", "--reset")
 
     admin = User.objects.get(email="admin@demo.example")
     assert admin.check_password("demo-pass-2026")
