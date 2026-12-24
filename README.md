@@ -1,695 +1,106 @@
-# Multi-Tenant SaaS Project Management Platform
+# Multi-tenant project management platform
 
-A scalable multi-tenant project management platform built with **Django REST Framework**, designed to demonstrate production-oriented backend engineering practices including tenant isolation, JWT authentication, role-based authorization, asynchronous processing, caching, database optimization, and containerized development.
+[![CI](https://github.com/Shihabul-Shuvo/Multi-Tenant-SaaS-Project-Management-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Shihabul-Shuvo/Multi-Tenant-SaaS-Project-Management-Platform/actions/workflows/ci.yml)
 
----
+A small Jira-style tool where several organizations share one installation without seeing each
+other's data. The backend is Django REST Framework with PostgreSQL, Celery and Redis. The
+frontend is React with TypeScript.
 
-# Overview
+## What it does
 
-This project is a SaaS-style project management system where multiple organizations can manage their own teams, projects, tasks, and activities while maintaining strict data isolation.
+- **Organizations** are tenants. A user can belong to several, with a different role in each.
+- **Invitations** go out by email. Links expire, work once, and only for the invited address.
+- **Projects** have members, dates, progress figures and a short key, so tasks get references
+  such as `WEB-12`.
+- **Tasks** have a status, priority, assignee, due date and comments, with search and filters.
+- **Activity feed** records who changed what, including old and new values.
+- **Notifications** cover assignments, status changes, comments and upcoming due dates.
 
-Each organization works as an independent tenant with its own users, projects, tasks, and resources.
+## Roles
 
-The backend is developed using **Django REST Framework** with a focus on:
+| | Admin | Manager | Member |
+|---|:-:|:-:|:-:|
+| See projects | all | joined | joined |
+| Create and edit projects, manage project members | ✓ | joined | |
+| Create, assign, edit and delete tasks | ✓ | joined | |
+| Change status and description of own tasks | ✓ | ✓ | ✓ |
+| Comment | ✓ | ✓ | ✓ |
+| Delete projects | ✓ | | |
+| Manage members, roles and invitations | ✓ | | |
 
-- Clean backend architecture
-- Secure API development
-- Database optimization
-- Scalable application design
-- Production-ready development practices
+[`tests/test_permissions.py`](backend/tests/test_permissions.py) checks this table by calling
+33 endpoint and payload combinations as 7 kinds of user.
 
----
+## Run it
 
-# Features
-
-## Multi-Tenant Architecture
-
-The application supports multiple organizations inside a single system.
-
-Each organization has isolated:
-
-- Users
-- Projects
-- Tasks
-- Comments
-- Notifications
-- Activity logs
-
-Example:
-
-```
-Organization A
-│
-├── Users
-├── Projects
-├── Tasks
-└── Activities
-
-
-Organization B
-│
-├── Users
-├── Projects
-├── Tasks
-└── Activities
-```
-
-Users from one organization cannot access resources belonging to another organization.
-
----
-
-# Authentication & Authorization
-
-## JWT Authentication
-
-Implemented secure authentication using JSON Web Tokens.
-
-Features:
-
-- User registration
-- User login
-- Access tokens
-- Refresh tokens
-- Protected API endpoints
-
-
-## Role-Based Access Control (RBAC)
-
-The system provides different permission levels.
-
-### Admin
-
-Permissions:
-
-- Manage organization
-- Add/remove members
-- Manage user roles
-- Access all organization resources
-
-
-### Manager
-
-Permissions:
-
-- Create projects
-- Manage project members
-- Assign tasks
-- Monitor project progress
-
-
-### Member
-
-Permissions:
-
-- View assigned projects
-- Update assigned tasks
-- Add comments
-- Track activities
-
----
-
-# Project Management
-
-## Organizations
-
-Organizations represent individual SaaS tenants.
-
-Features:
-
-- Create organizations
-- Manage members
-- Assign roles
-- Maintain isolated data
-
-
-## Projects
-
-Users can:
-
-- Create projects
-- Assign team members
-- Track progress
-- Manage deadlines
-
-
-## Tasks
-
-Task management includes:
-
-- Task creation
-- Task assignment
-- Status tracking
-- Priority levels
-- Deadlines
-- Comments
-
-
-## Activity Tracking
-
-The system records important events.
-
-Examples:
-
-- Project created
-- Task assigned
-- Task updated
-- Member added
-
----
-
-# Technology Stack
-
-## Backend
-
-- Python
-- Django
-- Django REST Framework
-
-
-## Database
-
-- PostgreSQL
-
-
-## Authentication
-
-- JWT Authentication
-
-
-## Background Processing
-
-- Celery
-- Redis
-
-
-## API Documentation
-
-- drf-spectacular
-- Swagger/OpenAPI
-
-
-## Containerization
-
-- Docker
-- Docker Compose
-
-
-## Frontend
-
-- React
-
----
-
-# System Architecture
-
-```
-                    Client
-                      |
-                      |
-                Django REST API
-                      |
-        -----------------------------
-        |             |             |
-   PostgreSQL      Redis        Celery
-        |                         |
- Database Storage          Background Workers
-```
-
----
-
-# Database Design
-
-Main entities:
-
-```
-User
- |
- |
-Membership
- |
- |
-Organization
- |
- |
- ├── Project
- |      |
- |      └── Task
- |
- ├── Notification
- |
- └── ActivityLog
-```
-
----
-
-## Core Models
-
-## User
-
-Stores authentication information.
-
-Example fields:
-
-- username
-- email
-- password
-- profile information
-
-
----
-
-## Organization
-
-Represents a tenant.
-
-Fields:
-
-- name
-- owner
-- created_at
-
-
----
-
-## Membership
-
-Connects users with organizations.
-
-Fields:
-
-- user
-- organization
-- role
-
-
-Available roles:
-
-```
-ADMIN
-MANAGER
-MEMBER
-```
-
----
-
-## Project
-
-Stores project information.
-
-Fields:
-
-- organization
-- name
-- description
-- created_by
-- status
-
-
----
-
-## Task
-
-Stores project tasks.
-
-Fields:
-
-- project
-- assigned_user
-- title
-- description
-- priority
-- status
-- deadline
-
----
-
-# API Development
-
-The application follows REST API principles.
-
-Implemented features:
-
-- CRUD operations
-- Pagination
-- Filtering
-- Searching
-- Authentication
-- Permission handling
-- Validation
-- Error handling
-
-
----
-
-# API Documentation
-
-Swagger documentation is available through:
-
-```
-/api/docs/
-```
-
-Documentation includes:
-
-- Available endpoints
-- Request formats
-- Response schemas
-- Authentication requirements
-
----
-
-# Performance Optimization
-
-## Django ORM Optimization
-
-The application uses ORM optimization techniques:
-
-- select_related()
-- prefetch_related()
-
-
-Example:
-
-```python
-Project.objects.select_related(
-    "owner"
-).prefetch_related(
-    "members"
-)
-```
-
-This reduces unnecessary database queries and improves API performance.
-
----
-
-## Database Indexing
-
-Indexes are used for frequently queried fields.
-
-Examples:
-
-- organization ID
-- project status
-- task status
-- created timestamps
-
-
----
-
-## Pagination
-
-Large datasets are handled using API pagination.
-
-Example:
-
-```
-GET /api/projects/?page=2
-```
-
----
-
-# Background Processing
-
-## Celery + Redis
-
-Celery handles asynchronous tasks.
-
-Implemented tasks:
-
-- Email notifications
-- Task assignment notifications
-- Scheduled reports
-- Activity processing
-
-
-Architecture:
-
-```
-Django API
-    |
-    |
-Celery Task
-    |
-    |
- Redis Queue
-    |
-    |
-Celery Worker
-```
-
----
-
-# Redis Usage
-
-Redis is used for:
-
-## Celery Broker
-
-Managing background jobs.
-
-## Caching
-
-Caching frequently requested data:
-
-- Dashboard statistics
-- Project summaries
-- User activity data
-
-Benefits:
-
-- Faster API responses
-- Reduced database load
-
----
-
-# Security Features
-
-Implemented security practices:
-
-- JWT authentication
-- Role-based permissions
-- Tenant data isolation
-- API throttling
-- Input validation
-- Secure environment variables
-- Protected API endpoints
-
----
-
-# Docker Setup
-
-The project uses Docker Compose.
-
-Services:
-
-```
-docker-compose.yml
-
-├── backend
-│
-├── postgres
-│
-└── redis
-```
-
----
-
-# Installation
-
-## Requirements
-
-Install:
-
-- Python 3.11+
-- Docker
-- Docker Compose
-
-
----
-
-# Clone Repository
+You need Docker.
 
 ```bash
-git clone https://github.com/Shihabul-Shuvo/Multi-Tenant-SaaS-Project-Management-Platform
-
-cd project-management-platform
+docker compose up --build
 ```
 
----
+Open <http://localhost:8000>. The API docs are at <http://localhost:8000/api/docs/>.
+Demo accounts, all with the password `demo-pass-2026`:
 
-# Environment Configuration
+| Email | Role |
+|---|---|
+| admin@demo.example | Admin |
+| manager@demo.example | Manager |
+| member@demo.example | Member |
 
-Create a `.env` file:
+## Develop
 
-```env
-DEBUG=True
-
-SECRET_KEY=your_secret_key
-
-
-DATABASE_NAME=project_db
-DATABASE_USER=postgres
-DATABASE_PASSWORD=password
-DATABASE_HOST=postgres
-DATABASE_PORT=5432
-
-
-REDIS_URL=redis://redis:6379/0
-
-
-JWT_SECRET_KEY=your_jwt_secret
-```
-
----
-
-# Running With Docker
-
-Build containers:
+You need [uv](https://docs.astral.sh/uv/) and Node 22. Run Postgres and Redis in Docker and
+everything else on your machine:
 
 ```bash
-docker compose build
+docker compose up -d db redis
+
+cd backend
+cp .env.example .env
+uv sync
+uv run python manage.py migrate
+uv run python manage.py seed_demo
+uv run python manage.py runserver
+uv run celery -A config worker --loglevel info    # second terminal, add --pool solo on Windows
+
+cd frontend                                       # third terminal
+npm install
+npm run dev                                       # http://localhost:5173
 ```
 
-Start services:
+Checks, which also run in CI:
 
 ```bash
-docker compose up
+cd backend && uv run pytest -n auto && uv run ruff check .
+cd frontend && npm test -- --run && npm run lint
 ```
 
-Run migrations:
-
-```bash
-docker compose exec backend python manage.py migrate
-```
-
-Create admin user:
-
-```bash
-docker compose exec backend python manage.py createsuperuser
-```
-
----
-
-# Running Locally Without Docker
-
-Create virtual environment:
-
-```bash
-python -m venv venv
-```
-
-Activate:
-
-Linux/macOS:
-
-```bash
-source venv/bin/activate
-```
-
-Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run migrations:
-
-```bash
-python manage.py migrate
-```
-
-Start server:
-
-```bash
-python manage.py runserver
-```
-
----
-
-# Testing
-
-Run tests:
-
-```bash
-python manage.py test
-```
-
-Testing covers:
-
-- Authentication
-- Permissions
-- Tenant isolation
-- API endpoints
-- Model behavior
-
----
-
-# Project Structure
+## Code layout
 
 ```
-project/
-
-├── apps/
-
-│   ├── accounts/
-
-│   ├── organizations/
-
-│   ├── projects/
-
-│   ├── tasks/
-
-│   └── notifications/
-
-
-├── config/
-
-│   ├── settings/
-
-│   └── urls.py
-
-
-├── docker-compose.yml
-
-├── requirements.txt
-
-└── README.md
+backend/
+  config/          settings, URLs, Celery
+  apps/
+    common/        error format, pagination, demo data
+    accounts/      users, sign-in, tokens
+    organizations/ tenants, memberships, invitations
+    projects/      projects, project members, statistics
+    tasks/         tasks and comments
+    activity/      activity feed
+    notifications/ in-app and email notifications, reminders
+  tests/
+frontend/          React app
 ```
 
----
+Inside an app, views handle HTTP, `services.py` changes data and `selectors.py` reads it.
 
-# Future Improvements
+## Deploy
 
-Possible improvements:
+One Docker image serves the API and the compiled frontend. [`render.yaml`](render.yaml) sets up
+a free demo on Render with a [Neon](https://neon.com) database.
 
-- Real-time notifications using Django Channels
-- File attachments using cloud storage
-- Advanced analytics dashboard
-- Elasticsearch integration
-- Kubernetes deployment
-- CI/CD pipeline
+## Not included
 
-
----
-
-# Skills Demonstrated
-
-This project demonstrates practical experience with:
-
-- Django REST Framework
-- Multi-tenant SaaS architecture
-- Database modeling
-- PostgreSQL optimization
-- JWT authentication
-- Role-based authorization
-- Celery background jobs
-- Redis caching
-- Docker development
-- API documentation
-- Production-oriented backend engineering
+Email verification at sign-up, password reset, file attachments and live updates over
+WebSockets. The frontend polls for notifications instead.
