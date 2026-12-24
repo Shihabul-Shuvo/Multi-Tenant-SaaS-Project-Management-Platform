@@ -5,6 +5,7 @@ services:
     name: project-management-demo
     runtime: docker
     plan: free
+    region: singapore
     dockerCommand: ./scripts/start-single-instance.sh
     healthCheckPath: /api/health/
     envVars:
@@ -31,4 +32,5 @@ services:
   - type: keyvalue
     name: project-management-redis
     plan: free
+    region: singapore
     ipAllowList: []
