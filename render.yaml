@@ -26,6 +26,9 @@ services:
         sync: false
       - key: WEB_CONCURRENCY
         value: "1"
+      # Render appends to X-Forwarded-For, so the real client is third from the end.
+      - key: NUM_PROXIES
+        value: "3"
       - key: SEED_DEMO
         value: "true"
 
