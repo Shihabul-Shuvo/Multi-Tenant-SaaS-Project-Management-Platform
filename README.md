@@ -6,6 +6,9 @@ A small Jira-style tool where several organizations share one installation witho
 other's data. The backend is Django REST Framework with PostgreSQL, Celery and Redis. The
 frontend is React with TypeScript.
 
+**Live demo:** <https://project-management-demo-0un7.onrender.com>. Use the "Try the demo" buttons to
+sign in. It runs on a free server that sleeps when idle, so the first visit can take a minute or two.
+
 ## What it does
 
 - **Organizations** are tenants. A user can belong to several, with a different role in each.
